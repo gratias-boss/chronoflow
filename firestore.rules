@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function isSharedMember(uid) {
+      return request.auth != null &&
+        exists(/databases/$(db)/documents/users/$(uid)/sharedWith/$(request.auth.uid));
+    }
+
+    match /users/{uid} {
+      // Jours: un document par mois
+      match /days/{month} {
+        allow read, write: if isOwner(uid);
+      }
+
+      // Détails volumineux optionnels par mois
+      match /months/{month}/{collName}/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      // Budgets mensuels
+      match /budgets/{month} {
+        allow read, write: if isOwner(uid);
+      }
+
+      // Stats publiques (lecture pour membres partagés)
+      match /publicStats/{month} {
+        allow read: if isOwner(uid) || isSharedMember(uid);
+        allow write: if isOwner(uid);
+      }
+
+      // Partage: demandes et liste des membres
+      match /shareRequests/{requestId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /sharedWith/{memberUid} {
+        allow read: if isOwner(uid) || (request.auth != null && request.auth.uid == memberUid);
+        allow write: if isOwner(uid);
+      }
+
+      // Espace privé (UUID, etc.)
+      match /private/{document=**} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // Par défaut: interdit
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

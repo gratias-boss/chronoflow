@@ -1,0 +1,58 @@
+# === Logs ===
+# Dossier contenant les logs d’exécution
+ logs
+
+# Tous les fichiers .log
+ *.log
+
+# Logs d’erreurs/debug npm
+ npm-debug.log*
+
+# Logs d’erreurs/debug yarn
+ yarn-debug.log*
+ yarn-error.log*
+
+# Logs d’erreurs/debug pnpm
+ pnpm-debug.log*
+
+# Logs d’erreurs/debug lerna
+ lerna-debug.log*
+
+
+# === Dépendances ===
+# Dossier des dépendances installées par npm/yarn/pnpm
+ node_modules
+
+
+# === Fichiers/Dossiers de build ===
+ Dossier build pour la prod
+ dist
+
+# Build pour SSR (Server Side Rendering)
+ dist-ssr
+
+# Configurations locales privées
+ *.local
+
+
+# === Config éditeurs ===
+# Dossier config VS Code (tous les fichiers)
+ .vscode/*
+
+# Exception : on garde le fichier des extensions recommandées
+!.vscode/extensions.json
+
+# Dossier config JetBrains (WebStorm, PhpStorm…)
+.idea
+
+# Fichier système macOS
+ .DS_Store
+
+# Fichiers spécifiques Visual Studio
+ *.suo
+ *.ntvs*
+ *.njsproj
+ *.sln
+
+# Fichiers swap temporaires
+ *.sw?

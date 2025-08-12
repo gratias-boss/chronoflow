@@ -1,0 +1,69 @@
+ChronoFlow — Cahier des charges (MVP révisé)
+
+1) Périmètre technique
+- Stack: Vue.js 3 (Vite), Tailwind CSS, Firebase (Auth, Firestore, RTDB optionnelle), PWA.
+- Auth: Firebase Auth (Google). Persistance en mémoire uniquement (pas de localStorage).
+- Etat global: pas de Pinia. Lecture/écriture directe Firestore avec cache offline (IndexedDB).
+- PWA: vite-plugin-pwa, offline pour assets. Firestore offline via SDK (activé).
+
+2) Données & Sécurité
+- Chiffrement côté client: NON pour le MVP (champs en clair). Sécurité assurée par règles Firestore.
+- Partage: via `sharedWith`/`shareRequests`. Les vues partagées n’exposent que des agrégats non sensibles.
+- Aucune gestion de statut en ligne/hors-ligne (pas de présence RTDB).
+
+3) Modèle Firestore (par utilisateur)
+- Racine: `users/{uid}`
+- Document UNIQUE des jours: `users/{uid}/days`
+  - Structure:
+    {
+      "days": {
+        "YYYY-MM-DD": {
+          "activities": [ { name, notes?, category, duration, timestamp } ],
+          "transactions": [ { amount, type("entrant"|"sortant"), category, timestamp } ],
+          "envelopes": [ { amount, category, limit, timestamp } ],
+          "updatedAt": Timestamp
+        },
+        ...
+      }
+    }
+- Partage:
+  - `users/{uid}/shareRequests/{requestId}`: { requesterId, status("pending"|"accepted"|"rejected"), createdAt }
+  - `users/{uid}/sharedWith/{memberUid}`: { action:"lire", addedAt }
+  - `users/{uid}/private/uuid`: { value(UUID), createdAt }
+
+4) Comptage des documents par utilisateur
+- Total = 1 (user) + 1 (days) + N (shareRequests) + M (sharedWith) + 1 (uuid) = 3 + N + M
+- Exemple: N=2, M=3 => 8 documents.
+- Limite Firestore: ~1 MiB par document. Stratégies si croissance:
+  - Archiver par année/mois (`days_2025`, `days_2026`),
+  - ou un document par mois (`users/{uid}/months/2025-08`).
+
+5) Realtime Database (optionnel)
+- Uniquement pour états éphémères non sensibles (pas de présence):
+  - `rtdb/live/leaderboard/{groupId}`: { scoreTotals }
+  - `rtdb/live/notifications/{uid}`: { last }
+
+6) UI/UX
+- Tailwind CSS only (pas de CSS custom global). Thème auto (clair/sombre) selon système.
+- Vues organisées: `src/views/app/*` (app), `src/views/Login.vue`, `src/views/Loading.vue`.
+- Pas de barre de navigation globale dans `App.vue`.
+
+7) Routing & Guards
+- Protéger les routes app (si !auth => /login). Route /loading pendant l'init d’état si besoin.
+
+8) Étapes de dev
+- Brancher Login avec `useAuth()` (Google sign-in, sign-out).
+- Implémenter composables Firestore (MVP sans chiffrement):
+  - useTime(): CRUD sur `days.days[date].activities`.
+  - useMoney(): CRUD sur `days.days[date].transactions` et `envelopes`.
+- Vues app minimales avec formulaires Tailwind et onSnapshot (offline OK).
+- Intégrer partage (lecture d’agrégats non sensibles pour `sharedWith`).
+
+9) Règles Firestore (principes)
+- Propriétaire: lecture/écriture `users/{uid}`.
+- `sharedWith`: lecture restreinte aux agrégats côté client.
+- Pas de stockage de secrets; pas de données sensibles publiques.
+
+10) Notes futures (phase 2 éventuelle)
+- Chiffrement E2EE propre (clé symétrique par foyer, invitations chiffrées, ou paires asymétriques).
+- Backend Hono pour gestion avancée du partage (UUID, validations).

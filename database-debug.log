@@ -1,0 +1,4 @@
+21:13:45.517 [NamespaceSystem-akka.actor.default-dispatcher-4] INFO akka.event.slf4j.Slf4jLogger - Slf4jLogger started
+21:13:46.137 [main] INFO com.firebase.server.forge.App$ - Listening at 127.0.0.1:9000
+21:14:08.034 [NamespaceSystem-akka.actor.default-dispatcher-4] INFO com.firebase.core.namespace.NamespaceActor - facto-saas-default-rtdb successfully activated FBKV (SurveyIdle(0)) wait: 879ms, init: 0ms
+21:14:08.482 [NamespaceSystem-blocking-namespace-operation-dispatcher-6] INFO com.firebase.core.namespace.StateManager - Namespace facto-saas-default-rtdb status Active to Active

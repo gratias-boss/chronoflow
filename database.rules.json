@@ -1,0 +1,28 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "live": {
+      "leaderboard": {
+        "$groupId": {
+          "$month": {
+            "$metric": {
+              "$uid": {
+                ".read": "auth != null",
+                ".write": "auth != null && auth.uid === $uid"
+              }
+            }
+          }
+        }
+      },
+      "notifications": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$notifId": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "chronoflow",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "emulators": "npx firebase emulators:start",
+    "emulators:ui": "npx firebase emulators:start --only ui",
+    "build": "vite build",
+    "preview": "vite preview",
+    "pwa:icons": "node scripts/gen-icons.mjs"
+  },
+  "dependencies": {
+    "@lottiefiles/lottie-player": "^2.0.12",
+    "dexie": "^4.0.8",
+    "firebase": "^12.1.0",
+    "vue": "^3.5.18",
+    "vue-router": "^4.5.1",
+    "vue3-lottie": "^3.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "vite": "^7.1.0",
+    "vite-plugin-pwa": "^1.0.2"
+  }
+}
